@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Chosen Palette: Warm Neutrals with Soft Accents -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive dashboard, moving away from the linear slide format. It's structured into four logical sections: 1. An introduction to set the context. 2. A tab-based "Deep Dive" section allowing users to explore each platform individually without clutter. 3. An "Interactive Comparison" dashboard with dynamic text blocks for qualitative features, enabling direct, visual comparison. 4. A "Which to Choose?" section that transforms the report's conclusion into an interactive, needs-based decision tool. This structure was chosen because it supports multiple user journeys: learning about a specific tool, comparing all tools directly, or getting a quick recommendation, making the information more accessible and actionable than a static presentation. The Gemini-powered section was removed per user request. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Platform Details (Focus, Strengths, etc.) -> Goal: Inform -> Viz/Presentation Method: Themed content cards -> Interaction: Click tabs to toggle visibility -> Justification: Allows focused study of each platform. -> Library/Method: Vanilla JS.
+        - Report Info: Comparison of Core Function, Object, Standards -> Goal: Compare -> Viz/Presentation Method: Dynamic text blocks in a side-by-side grid -> Interaction: Content is static but visually grouped for easy reference -> Justification: Clear, scannable presentation of key qualitative differences. -> Library/Method: HTML/Tailwind.
+        - Report Info: Final Conclusion/Recommendation -> Goal: Guide/Advise -> Viz/Presentation Method: Interactive "Question & Answer" cards -> Interaction: User clicks on a card describing their need, which then reveals the recommended platform. -> Justification: Engages the user actively in the decision-making process. -> Library/Method: Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análise Comparativa: DSpace, Archivematica/AtoM, Biblivre</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #343A40;
+        }
+        .platform-card, .conclusion-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .platform-card:hover, .conclusion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-button.active {
+            border-color: #4A90E2;
+            background-color: #4A90E2;
+            color: white;
+        }
+        .conclusion-card .answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .conclusion-card.open .answer {
+            max-height: 500px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="bg-white py-4 border-b shadow-sm">
+        <div class="container mx-auto px-4 flex items-center justify-between">
+            <div class="text-center md:text-left flex-grow">
+                <h1 class="text-lg md:text-2xl font-bold text-gray-800 uppercase tracking-wider">GESTÃO E PRESERVAÇÃO DE DOCUMENTOS ARQUIVÍSTICOS DIGITAIS: REQUISITOS, SISTEMAS E REPOSITÓRIOS CONFIÁVEIS</h1>
+                <p class="text-sm md:text-md text-gray-600 mt-2">Discentes: JOYCE DAYSE DE OLIVEIRA SANTOS e MATHEUS ANDRADE DOS PASSOS</p>
+            </div>
+            <div class="hidden md:block ml-6 flex-shrink-0">
+                 <div class="bg-gradient-to-br from-orange-400 to-red-500 text-white font-bold p-3 rounded-md shadow-lg">
+                    PPGCI/UFS
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <header class="text-center mb-12 mt-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Análise Comparativa de Plataformas</h2>
+            <p class="text-lg text-gray-600 mt-2">DSpace, Archivematica/AtoM e Biblivre</p>
+        </header>
+
+        <section id="intro" class="mb-16 bg-white p-8 rounded-lg shadow-md">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 text-center">Propósitos Distintos</h2>
+            <p class="text-justify text-gray-700 max-w-4xl mx-auto leading-relaxed">
+                Esta análise explora três sistemas de software cruciais para a gestão de acervos. É fundamental entender que eles não são concorrentes diretos, mas ferramentas com finalidades distintas. Enquanto DSpace e Archivematica/AtoM focam no ciclo de vida de objetos digitais, o Biblivre é projetado para a automação e gestão de bibliotecas, lidando principalmente com metadados. A seguir, exploramos cada um para ajudar a identificar a solução ideal para sua necessidade.
+            </p>
+            <div class="mt-6 max-w-4xl mx-auto text-gray-700">
+                <h3 class="font-bold text-lg mb-2">A Diferença de propostas:</h3>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>DSpace e Archivematica/AtoM</strong> são sistemas projetados para o ciclo de vida de objetos digitais. Seu foco é a ingestão, gestão, descrição, preservação e disseminação de ativos digitais nativos ou digitalizados. São classificados como Repositórios Digitais e Sistemas de Preservação.</li>
+                    <li><strong>Biblivre</strong> é um Sistema Integrado de Gestão de Bibliotecas (SIGB), também conhecido como ILS (Integrated Library System). Seu foco é a automação dos processos de uma biblioteca, gerenciando principalmente o acervo físico (livros, periódicos) e seus metadados. Ele gerencia registros bibliográficos que podem descrever tanto itens físicos quanto digitais, mas não foi construído para gerenciar o objeto digital em si.</li>
+                </ul>
+            </div>
+            <div class="mt-8 pt-6 border-t border-gray-200 max-w-4xl mx-auto text-gray-700">
+                <h3 class="font-bold text-lg mb-2">Origem:</h3>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>DSpace</strong> - Criado em 1995 em Dublin (Ohio, EUA) para facilitar a descrição de documentos digitais na internet.</li>
+                    <li><strong>Biblivre</strong> - Criado nos anos 1960 pela Library of Congress (EUA) para padronizar a catalogação bibliográfica em bibliotecas.</li>
+                    <li><strong>AtoM/Archivematica</strong> - Desenvolvidos com financiamento do Conselho Internacional de Arquivos (ICA) e parceiros como a UNESCO, visando criar ferramentas de código aberto para a gestão arquivística.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="platforms" class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Análise Individual das Plataformas</h2>
+            <div id="tabs-container" class="flex justify-center space-x-2 md:space-x-4 mb-8"></div>
+            <div id="platforms-content" class="relative min-h-[550px] sm:min-h-[450px] md:min-h-[400px]"></div>
+        </section>
+
+        <section id="comparison" class="mb-16 bg-white p-8 rounded-lg shadow-md">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 text-center">Painel Comparativo Interativo</h2>
+            <p class="text-center text-gray-700 max-w-4xl mx-auto leading-relaxed mb-8">
+                Visualize as principais diferenças entre as plataformas. Os cartões abaixo destacam características essenciais lado a lado para uma comparação direta.
+            </p>
+            <div id="comparison-details" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </section>
+
+        <section id="conclusion" class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 text-center">Qual Escolher?</h2>
+            <p class="text-center text-gray-700 max-w-4xl mx-auto leading-relaxed mb-8">
+                A melhor escolha depende da necessidade da sua instituição. Clique em uma das perguntas abaixo para revelar a plataforma recomendada para cada cenário.
+            </p>
+            <div id="conclusion-cards" class="grid grid-cols-1 md:grid-cols-3 gap-8"></div>
+        </section>
+
+        <section id="final-conclusion" class="mb-16 bg-white p-8 rounded-lg shadow-md">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4 text-center">Conclusão Final</h2>
+            <div class="max-w-4xl mx-auto text-gray-700 space-y-4">
+                <p>A escolha entre esses sistemas não é uma questão de qual é "melhor", mas sim de qual é a melhor proposta para a necessidade da instituição.</p>
+                <ol class="list-decimal list-inside space-y-3">
+                    <li>O <strong>Biblivre</strong> pode ser o sistema central da sua biblioteca, gerenciando o catálogo de todos os seus recursos (livros, periódicos, e-books, etc.), controlando empréstimos e atendendo seus usuários.</li>
+                    <li>O <strong>DSpace</strong> quando precisar criar uma coleção digital específica que exige mais do que um simples link. Por exemplo, para o acervo de fotos históricas da cidade, a produção acadêmica local ou os documentos oficiais do município. Ele vai gerenciar os arquivos, garantir um link permanente e dar visibilidade a essa coleção.</li>
+                    <li>O <strong>Archivematica/AtoM</strong> apenas se sua instituição tiver a missão formal, os recursos financeiros e a equipe técnica para executar a preservação digital de longo prazo em nível arquivístico. Para a maioria das bibliotecas, esta é uma solução excessivamente complexa e cara.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="exemplo-pratico" class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 text-center">Exemplo prático de catalogação</h2>
+             <p class="text-center text-gray-700 max-w-4xl mx-auto leading-relaxed mb-8">
+                Jornal de 10/09/1975: DSpace vs. Biblivre
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+                    <h3 class="text-xl font-bold text-blue-500 mb-4">DSpace</h3>
+                    <div class="space-y-2 text-gray-700">
+                        <p><strong>Título:</strong> Jornal da Cidade – Edição nº 1234</p>
+                        <p><strong>Data:</strong> 10/09/1975</p>
+                        <p><strong>Formato:</strong> PDF, 120 páginas</p>
+                        <p><strong>Assunto:</strong> Política, Economia, Cultura</p>
+                        <p><strong>Idioma:</strong> Português</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-500">
+                    <h3 class="text-xl font-bold text-green-500 mb-4">Biblivre</h3>
+                    <div class="space-y-2 text-gray-700 font-mono text-sm">
+                        <p><strong>Campo 245:</strong> Jornal da Cidade – Edição nº 1234</p>
+                        <p><strong>Campo 260:</strong> Aracaju : Jornal da Cidade, 1975.</p>
+                        <p><strong>Campo 300:</strong> 120 p. : il. ; 30 cm.</p>
+                        <p><strong>Campo 650:</strong> Política – Economia – Cultura</p>
+                        <p><strong>Campo 041:</strong> Português</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 max-w-4xl mx-auto bg-gray-50 p-6 rounded-lg border border-gray-200">
+                 <p class="text-gray-800 leading-relaxed">O <strong>Biblivre - MARC 21</strong> funciona como uma ficha catalográfica detalhada, adequada para bibliotecas que necessitam de controle técnico rigoroso dos acervos físicos. Já o <strong>DSpace</strong> é mais simples e voltado para a disponibilização de documentos digitais na internet, como jornais históricos digitalizados.</p>
+                 <p class="mt-4 text-gray-800 leading-relaxed">Assim, as bibliotecas podem utilizar ambos de forma complementar: o Biblivre para gerenciar os exemplares físicos e o DSpace para garantir acesso aberto e preservação digital dos conteúdos.</p>
+            </div>
+        </section>
+    </div>
+
+    <footer class="text-center p-6 text-gray-500 text-sm">
+        <p>Contatos - E-mails: matheuspassos010203@gmail.com / joycedayse.biblio@gmail.com</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const platformData = {
+                dspace: {
+                    name: "DSpace",
+                    title: "O Repositório Institucional",
+                    color: "bg-blue-500",
+                    borderColor: "border-blue-500",
+                    description: "Projetado para dar visibilidade e acesso à produção intelectual e coleções digitais.",
+                    idealFor: "Universidades, centros de pesquisa e agências governamentais.",
+                    strengths: [
+                        "Estrutura hierárquica (Comunidades > Coleções > Itens)",
+                        "Fluxos de trabalho para submissão e curadoria",
+                        "Padrão de metadados Dublin Core para fácil descoberta",
+                        "Alta interoperabilidade (protocolo OAI-PMH)"
+                    ],
+                    challenges: [
+                        "Custo Total de Propriedade (TCO) e Complexidade de Administração Altos, exigindo equipe técnica qualificada."
+                    ],
+                    comparison: {
+                        focus: "Repositório Digital Institucional",
+                        object: "O arquivo digital e seus metadados",
+                        standard: "Dublin Core",
+                        preservation: "Básica (checksums)",
+                        centralFunctionality: "Submissão, Disseminação, Acesso",
+                        tcoText: "Alto"
+                    }
+                },
+                archivematica: {
+                    name: "Archivematica + AtoM",
+                    title: "A Fortaleza da Preservação",
+                    color: "bg-red-500",
+                    borderColor: "border-red-500",
+                    description: "A suíte para quem tem a missão formal de garantir a perenidade de acervos digitais.",
+                    idealFor: "Arquivos Nacionais, bibliotecas nacionais e instituições com mandato legal de preservação.",
+                    strengths: [
+                        "Preservação ativa seguindo o modelo OAIS",
+                        "Garantia de autenticidade e integridade dos arquivos",
+                        "Descrição arquivística multinível (ISAD(G))"
+                    ],
+                    challenges: [
+                        "Custo (TCO) e Complexidade MUITO ALTOS. Exige infraestrutura robusta e equipe rara e cara."
+                    ],
+                    comparison: {
+                        focus: "Preservação Digital + Acesso Arquivístico",
+                        object: "O pacote de preservação e a descrição",
+                        standard: "PREMIS, METS, ISAD(G)",
+                        preservation: "Avançada (Padrão-ouro)",
+                        centralFunctionality: "Preservação (micro-serviços)",
+                        tcoText: "Muito Alto"
+                    }
+                },
+                biblivre: {
+                    name: "Biblivre",
+                    title: "O Sistema Nervoso da Biblioteca",
+                    color: "bg-green-500",
+                    borderColor: "border-green-500",
+                    description: "A solução para a gestão completa das operações do dia a dia de uma biblioteca.",
+                    idealFor: "Qualquer tipo de biblioteca (pública, escolar, universitária, especializada).",
+                    strengths: [
+                        "Automação de rotinas: Catalogação (MARC21), Circulação, Aquisição",
+                        "OPAC para consulta do público e gestão da conta do usuário",
+                        "Comunidade forte e ativa, especialmente no Brasil"
+                    ],
+                    challenges: [
+                        "Custo (TCO) e Complexidade significativamente mais baixos que as outras plataformas."
+                    ],
+                    comparison: {
+                        focus: "Sistema de Gestão de Bibliotecas (ILS)",
+                        object: "O registro bibliográfico (metadados)",
+                        standard: "MARC21",
+                        preservation: "Nenhuma (apenas linka para o recurso)",
+                        centralFunctionality: "Catalogação, Circulação, Busca",
+                        tcoText: "Baixo a Moderado"
+                    }
+                }
+            };
+            
+            const conclusionsData = [
+                {
+                    question: "Precisa gerenciar o acervo físico, empréstimos e usuários?",
+                    answerPlatform: "biblivre",
+                    recommendation: "Sua escolha é o Biblivre. Ele é o sistema central da biblioteca, projetado para automatizar as operações do dia a dia com eficiência e baixo custo."
+                },
+                {
+                    question: "Precisa criar e dar visibilidade a uma coleção digital específica (fotos, teses, etc.)?",
+                    answerPlatform: "dspace",
+                    recommendation: "Sua escolha é o DSpace. Ele gerencia os arquivos digitais, garante um link permanente e aumenta a visibilidade da sua coleção."
+                },
+                {
+                    question: "Sua instituição tem o mandato legal e os recursos para preservação digital de longo prazo?",
+                    answerPlatform: "archivematica",
+                    recommendation: "Sua escolha é o Archivematica/AtoM. É uma solução de nível arquivístico, robusta porém complexa e cara, ideal para quem tem essa missão formal."
+                }
+            ];
+
+            const tabsContainer = document.getElementById('tabs-container');
+            const platformsContent = document.getElementById('platforms-content');
+            const comparisonDetails = document.getElementById('comparison-details');
+            const conclusionCardsContainer = document.getElementById('conclusion-cards');
+
+            function createPlatformCard(key, data) {
+                return `
+                    <div id="card-${key}" class="platform-detail-card absolute w-full transition-opacity duration-500 ease-in-out opacity-0" style="z-index: -10;">
+                        <div class="platform-card bg-white p-8 rounded-lg shadow-lg border-l-4 ${data.borderColor}">
+                            <h3 class="text-2xl font-bold ${data.color.replace('bg-', 'text-')} mb-3">${data.title}</h3>
+                            <p class="text-gray-600 italic mb-6">${data.description}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 class="font-semibold text-lg mb-2">Ideal para:</h4>
+                                    <p class="text-gray-700">${data.idealFor}</p>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-lg mb-2">Pontos Fortes:</h4>
+                                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                        ${data.strengths.map(s => `<li>${s}</li>`).join('')}
+                                    </ul>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <h4 class="font-semibold text-lg mb-2">Desafios:</h4>
+                                    <p class="text-gray-700 bg-yellow-100 p-3 rounded-md">${data.challenges.join(', ')}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function createComparisonCard(key, data) {
+                return `
+                    <div class="bg-gray-50 p-6 rounded-lg border-t-4 ${data.borderColor}">
+                        <h3 class="text-xl font-bold text-center mb-4">${data.name}</h3>
+                        <div class="space-y-3 text-sm text-gray-700">
+                            <p><strong>Foco:</strong> ${data.comparison.focus}</p>
+                            <p><strong>Objeto de Gestão:</strong> ${data.comparison.object}</p>
+                            <p><strong>Padrão Principal:</strong> ${data.comparison.standard}</p>
+                            <p><strong>Preservação:</strong> ${data.comparison.preservation}</p>
+                            <p><strong>Funcionalidade Central:</strong> ${data.comparison.centralFunctionality}</p>
+                            <p><strong>Custo Total:</strong> ${data.comparison.tcoText}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function createConclusionCard(data) {
+                const platform = platformData[data.answerPlatform];
+                return `
+                    <div class="conclusion-card bg-white p-6 rounded-lg shadow-md cursor-pointer" data-platform="${data.answerPlatform}">
+                        <h3 class="font-semibold text-lg text-gray-800">${data.question}</h3>
+                        <div class="answer mt-4 pt-4 border-t border-gray-200">
+                             <div class="flex items-start space-x-4">
+                                <div class="flex-shrink-0 w-12 h-12 ${platform.color} rounded-full flex items-center justify-center text-white font-bold text-lg">${platform.name.substring(0,1)}</div>
+                                <div>
+                                    <p class="font-bold text-gray-900">${platform.name}</p>
+                                    <p class="text-gray-600">${data.recommendation}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            Object.entries(platformData).forEach(([key, data], index) => {
+                const tabButton = document.createElement('button');
+                tabButton.className = `tab-button px-4 py-2 rounded-full font-semibold border-2 border-transparent transition-colors duration-300`;
+                tabButton.textContent = data.name;
+                tabButton.dataset.target = key;
+                tabsContainer.appendChild(tabButton);
+
+                platformsContent.innerHTML += createPlatformCard(key, data);
+                comparisonDetails.innerHTML += createComparisonCard(key, data);
+
+                if (index === 0) {
+                    tabButton.classList.add('active');
+                    const firstCard = document.getElementById(`card-${key}`);
+                    firstCard.style.zIndex = 10;
+                    firstCard.classList.remove('opacity-0');
+                }
+            });
+
+            conclusionsData.forEach(data => {
+                conclusionCardsContainer.innerHTML += createConclusionCard(data);
+            });
+
+            tabsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-button')) {
+                    const targetKey = e.target.dataset.target;
+                    
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    document.querySelectorAll('.platform-detail-card').forEach(card => {
+                        card.style.zIndex = -10;
+                        card.classList.add('opacity-0');
+                    });
+                    
+                    const activeCard = document.getElementById(`card-${targetKey}`);
+                    activeCard.style.zIndex = 10;
+                    activeCard.classList.remove('opacity-0');
+                }
+            });
+
+            conclusionCardsContainer.addEventListener('click', (e) => {
+                const card = e.target.closest('.conclusion-card');
+                if (card) {
+                    card.classList.toggle('open');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
